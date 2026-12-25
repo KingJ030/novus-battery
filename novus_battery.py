@@ -107,7 +107,7 @@ def alerts(pct, state, low, sent):
     return []
 
 
-def draw_icon(value, state, low):
+def draw_icon(value, state, low, stale=False):
     """Battery shape, filled to the level, with the number on top."""
     from PyQt6.QtCore import QRectF, Qt
     from PyQt6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen, QPixmap
@@ -123,7 +123,8 @@ def draw_icon(value, state, low):
     p.setBrush(QColor("#30343a"))
     p.drawRoundedRect(body, 8, 8)
     if value is not None:
-        color = "#2e9d46" if state else "#d32f2f" if value <= low else "#2979c9"
+        color = ("#6b7078" if stale else "#2e9d46" if state
+                 else "#d32f2f" if value <= low else "#2979c9")
         clip = QPainterPath()
         clip.addRoundedRect(body, 8, 8)
         p.save()
@@ -161,22 +162,24 @@ def tray():
     cfg = load_config()
     icon = QSystemTrayIcon()
     timer = QTimer()
-    last = [None]  # keep the last value while the mouse sleeps
+    last = [None, ""]  # value and time, kept while the mouse sleeps
     sent = set()
 
     def update():
         pct, state, error = read_battery()
         if pct is not None:
-            last[0] = pct
+            last[:] = pct, time.strftime("%H:%M")
             for text in alerts(pct, state, cfg["low"], sent):
                 icon.showMessage("Novus", text)
         value = last[0]
-        pix = draw_icon(value, state, cfg["low"])
+        pix = draw_icon(value, state, cfg["low"], stale=pct is None)
         icon.setIcon(QIcon(pix))
         tip = "Novus: " + ("unknown" if value is None else f"{value}%")
         if state == 1:
             tip += " (charging)"
         if error:
+            if value is not None:
+                tip += f" - last reading at {last[1]}"
             tip += f" - {error}"
         icon.setToolTip(tip)
 
