@@ -1,7 +1,6 @@
 # Novus Battery
 
 Tray battery indicator for the **Dark Project Novus Wireless** mouse on Linux.
-The interface is in Romanian.
 
 ## Features
 - Battery icon with percentage; green while on cable, red when low

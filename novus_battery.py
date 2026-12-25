@@ -93,17 +93,17 @@ def alerts(pct, state, low, sent):
         sent -= {"low", "critical"}
         if pct == 100 and "full" not in sent:
             sent.add("full")
-            return ["Mouse incarcat complet"]
+            return ["Mouse fully charged"]
         return []
     sent.discard("full")
     if pct > low:
         sent -= {"low", "critical"}
     elif pct <= 10 and "critical" not in sent:
         sent |= {"low", "critical"}
-        return [f"Baterie critica: {pct}%"]
+        return [f"Battery critical: {pct}%"]
     elif "low" not in sent:
         sent.add("low")
-        return [f"Baterie slaba: {pct}%"]
+        return [f"Battery low: {pct}%"]
     return []
 
 
@@ -175,7 +175,7 @@ def tray():
         icon.setIcon(QIcon(pix))
         tip = "Novus: " + ("unknown" if value is None else f"{value}%")
         if state == 1:
-            tip += " (se incarca)"
+            tip += " (charging)"
         if error:
             tip += f" - {error}"
         icon.setToolTip(tip)
@@ -199,12 +199,12 @@ def tray():
             action.triggered.connect(pick)
 
     menu = QMenu()
-    menu.addAction("Actualizeaza acum", update)
+    menu.addAction("Refresh now", update)
     choices(menu, "Interval", "interval",
-            [("30 secunde", 30), ("1 minut", 60), ("5 minute", 300)])
-    choices(menu, "Alerta la", "low", [("15%", 15), ("20%", 20), ("30%", 30)])
+            [("30 seconds", 30), ("1 minute", 60), ("5 minutes", 300)])
+    choices(menu, "Alert at", "low", [("15%", 15), ("20%", 20), ("30%", 30)])
     menu.addSeparator()
-    menu.addAction("Iesire", app.quit)
+    menu.addAction("Quit", app.quit)
     icon.setContextMenu(menu)
 
     icon.setIcon(QIcon.fromTheme("input-mouse"))
