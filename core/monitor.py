@@ -18,6 +18,7 @@ class BatteryMonitor:
             "state": 0,
             "charging": False,
             "connected": False,
+            "stale": False,
             "error": "Not initialized",
             "last_update": None,
         }
@@ -44,13 +45,14 @@ class BatteryMonitor:
                     "state": state,
                     "charging": state == 1,
                     "connected": True,
+                    "stale": False,
                     "error": None,
                     "last_update": time.time(),
                 })
             else:
                 self.status.update({
                     "error": error,
-                    "last_update": time.time(),
+                    "stale": True,
                 })
 
             status = dict(self.status)

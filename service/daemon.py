@@ -3,7 +3,7 @@
 import json
 import sys
 
-from PyQt6.QtCore import QObject, QTimer, pyqtSignal, pyqtSlot
+from PyQt6.QtCore import QObject, QTimer, pyqtClassInfo, pyqtSignal, pyqtSlot
 from PyQt6.QtDBus import QDBusConnection
 
 from core.monitor import BatteryMonitor
@@ -12,6 +12,7 @@ SERVICE_NAME = "org.novus.Battery"
 OBJECT_PATH = "/org/novus/Battery"
 
 
+@pyqtClassInfo("D-Bus Interface", SERVICE_NAME)
 class BatteryService(QObject):
     batteryChanged = pyqtSignal(str)
 

@@ -17,10 +17,12 @@ PlasmoidItem {
     property bool charging: false
     property bool connected: false
     property bool refreshing: false
+    property bool stale: false
     property string errorMessage: "Connecting..."
     property double lastUpdate: 0
 
     readonly property color batteryColor:
+    stale ? "#6b7078" :
     batteryPercentage <= 20 ? "#e05252" :
     batteryPercentage <= 50 ? "#e5b94c" :
     "#50b879"
@@ -34,7 +36,7 @@ PlasmoidItem {
     batteryPercentage <= 80 ? "battery-level-080" :
     "battery-level-100"
 
-    function refreshBattery() {
+    function refreshBattery(force) {
         if (refreshing)
             return
 
@@ -43,8 +45,8 @@ PlasmoidItem {
             const reply = DBus.SessionBus.asyncCall({
                 "service": "org.novus.Battery",
                 "path": "/org/novus/Battery",
-                "iface": "local.py.daemon.BatteryService",
-                "member": "GetStatus",
+                "iface": "org.novus.Battery",
+                "member": force ? "Refresh" : "GetStatus",
                 "arguments": []
             })
 
@@ -56,8 +58,9 @@ PlasmoidItem {
                     try {
                         const status = JSON.parse(reply.value)
 
-                        root.batteryPercentage = status.percentage
-                        root.charging = status.charging
+                        root.batteryPercentage = status.percentage ?? 0
+                        root.charging = status.charging && !status.stale
+                        root.stale = status.stale
                         root.connected = status.connected
                         root.errorMessage = status.error || ""
                         root.lastUpdate = status.last_update * 1000
@@ -124,6 +127,7 @@ PlasmoidItem {
                 Label {
                     text: !root.connected
                     ? "Disconnected"
+                    : root.stale ? "Last reading"
                     : root.charging ? "Charging" : "On battery"
                     opacity: 0.75
                     horizontalAlignment: Text.AlignRight
@@ -171,7 +175,7 @@ PlasmoidItem {
                     text: root.refreshing ? "..." : "Refresh"
                     enabled: !root.refreshing
                     Layout.alignment: Qt.AlignRight
-                    onClicked: root.refreshBattery()
+                    onClicked: root.refreshBattery(true)
                 }
             }
         }
